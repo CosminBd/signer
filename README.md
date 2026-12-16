@@ -18,7 +18,7 @@ qualified ones, PIV cards and YubiKeys. Insert it and it shows up.
 2. Drag a box on the page. Drag inside it to move it, or the round handle to resize it.
 3. Edit the stamp text if you like; `{date}` becomes the signing time. The text fits itself to the box.
 4. Click **Sign PDF…** (⌘↩) and enter your PIN. To sign several PDFs in a row, tick
-   **Don't ask for the PIN again for 30 minutes**. **Lock now** ends this early.
+   **Don't ask for the PIN again for 30 minutes** below the certificate. **Lock now** ends this early.
 
 Turn off **Visible stamp** for an invisible signature. Signing an already-signed PDF keeps the
 earlier signatures valid.
