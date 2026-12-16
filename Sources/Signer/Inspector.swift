@@ -261,6 +261,17 @@ struct SignBar: View {
             .controlSize(.extraLarge)
             .disabled(!model.canSign)
             .keyboardShortcut(.return, modifiers: .command)
+            if let end = model.pinSessionEnd {
+                HStack(spacing: 6) {
+                    Label("PIN not needed until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "lock.open")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Lock now") { model.endPINSession() }
+                        .controlSize(.small)
+                        .disabled(model.isWorking)
+                }
+                .font(.caption)
+            }
             if model.drawStamp && model.box == nil && model.document != nil {
                 Text("Drag a box on the page first, or turn off the visible stamp.")
                     .font(.caption)
