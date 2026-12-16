@@ -261,6 +261,11 @@ struct SignBar: View {
             .controlSize(.extraLarge)
             .disabled(!model.canSign)
             .keyboardShortcut(.return, modifiers: .command)
+            Toggle("Don't ask for the PIN again for 30 minutes", isOn: $model.keepsPINSession)
+                .toggleStyle(.checkbox)
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .disabled(model.isWorking)
             if let end = model.pinSessionEnd {
                 HStack(spacing: 6) {
                     Label("PIN not needed until \(end.formatted(date: .omitted, time: .shortened))", systemImage: "lock.open")

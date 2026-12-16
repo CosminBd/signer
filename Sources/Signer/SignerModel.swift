@@ -69,6 +69,16 @@ final class SignerModel {
         refreshCertificates()
     }
 
+    private static let keepsPINSessionKey = "keepsPINSession"
+
+    /// Whether the PIN is asked once per session instead of at every signature. Off unless the user turns it on.
+    var keepsPINSession = UserDefaults.standard.bool(forKey: SignerModel.keepsPINSessionKey) {
+        didSet {
+            UserDefaults.standard.set(keepsPINSession, forKey: Self.keepsPINSessionKey)
+            if !keepsPINSession { endPINSession() }
+        }
+    }
+
     /// When the remembered PIN session ends; nil if the next signature asks for the PIN.
     var pinSessionEnd: Date?
     private var pinTimer: Task<Void, Never>?
@@ -76,11 +86,12 @@ final class SignerModel {
     /// Shows the session's state and closes it on time.
     func refreshPINSession() {
         pinTimer?.cancel()
-        pinSessionEnd = PINSession.shared.expires
+        pinSessionEnd = keepsPINSession ? PINSession.shared.expires : nil
         guard let end = pinSessionEnd else { return }
         pinTimer = Task { [weak self] in
             // Short steps on the wall clock: one long sleep would pause while the Mac sleeps.
-            while Date.now < end {
+            // A signature that is under way may finish first.
+            while Date.now < end || self?.isWorking == true {
                 try? await Task.sleep(for: .seconds(min(5, max(0.1, end.timeIntervalSinceNow))))
                 if Task.isCancelled { return }
             }
@@ -210,7 +221,9 @@ final class SignerModel {
         phase = .working("Preparing…")
 
         Task {
-            defer { refreshPINSession() }
+            defer {
+                if keepsPINSession, PINSession.shared.expires != nil { refreshPINSession() } else { endPINSession() }
+            }
             do {
                 let signer = try KeychainSigner(certificate: token.certificate, reason: reasonText)
                 let pinName = token.pinName
